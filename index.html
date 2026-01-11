@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Water Sort Puzzle - Ultimate</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { width: 100%; height: 100%; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  body {
+    background: linear-gradient(180deg, #05101a 0%, #0a2540 50%, #051e2b 100%);
+    display: flex; flex-direction: column; align-items: center; overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  .stars { position: absolute; width: 100%; height: 100%; overflow: hidden; z-index: 0; pointer-events: none; }
+  .star { position: absolute; width: 1px; height: 1px; background: white; border-radius: 50%; opacity: 0.6; animation: twinkle 3s infinite; }
+  @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  /* --- SCREENS --- */
+  #home-screen, #game-screen {
+    width: 100%; height: 100%; position: absolute; top: 0; left: 0;
+    display: flex; flex-direction: column; align-items: center;
+    transition: opacity 0.3s ease; z-index: 5;
+  }
+
+  /* --- HOME SCREEN --- */
+  #home-screen { justify-content: center; z-index: 10; padding-bottom: 50px; }
+
+  .logo-container {
+    position: relative; width: 360px; height: 250px; margin-bottom: 20px;
+    display: flex; justify-content: center; align-items: center;
+  }
+  .game-logo-svg { width: 100%; height: 100%; filter: drop-shadow(0 10px 25px rgba(0,0,0,0.7)); }
+
+  /* Buttons */
+  .play-btn-long {
+    width: 260px; height: 75px;
+    background: linear-gradient(180deg, #FFEB3B 0%, #FFC107 100%);
+    border-radius: 40px; border-bottom: 6px solid #FF8F00;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5), inset 0 2px 10px rgba(255,255,255,0.7);
+    display: flex; justify-content: center; align-items: center; cursor: pointer;
+    margin-bottom: 20px; transition: transform 0.1s; z-index: 20;
+  }
+  .play-btn-long:active { transform: translateY(5px); border-bottom: 2px solid #FF8F00; }
+  .play-text { font-size: 34px; font-weight: 900; color: #FFF; text-shadow: 0 2px 0px #F57F17; font-family: 'Arial Black', sans-serif; letter-spacing: 1px; }
+
+  .challenge-btn {
+    width: 260px; height: 75px;
+    background: linear-gradient(180deg, #4FC3F7 0%, #0288D1 100%);
+    border-radius: 40px; border-bottom: 6px solid #01579B;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5), inset 0 2px 10px rgba(255,255,255,0.6);
+    display: flex; justify-content: center; align-items: center; cursor: pointer;
+    transition: transform 0.1s; position: relative; z-index: 20;
+  }
+  .challenge-btn:active { transform: translateY(5px); border-bottom: 2px solid #01579B; }
+  
+  .challenge-content { display: flex; align-items: center; gap: 10px; }
+  .challenge-text { font-size: 32px; font-weight: 900; color: #FFF; text-shadow: 0 2px 0px #01579B; font-family: 'Arial Black', sans-serif; letter-spacing: 1px; }
+  
+  .fire-svg {
+    width: 32px; height: 32px;
+    filter: drop-shadow(0 0 5px rgba(255, 87, 34, 0.8));
+    animation: burn 0.5s infinite alternate;
+  }
+  @keyframes burn {
+    0% { transform: scale(1); filter: drop-shadow(0 0 5px rgba(255, 87, 34, 0.8)); }
+    100% { transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(255, 193, 7, 1)); }
+  }
+
+  .settings-btn {
+    position: absolute; top: 20px; right: 20px; width: 50px; height: 50px;
+    background: linear-gradient(135deg, #42A5F5, #1565C0);
+    border-radius: 50%; border: 3px solid rgba(255,255,255,0.3);
+    display: flex; justify-content: center; align-items: center; cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.4); 
+    z-index: 1000;
+  }
+  .settings-btn:active { transform: scale(0.9); }
+  .settings-icon { width: 28px; height: 28px; fill: white; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3)); }
+
+  /* --- SETTINGS MODAL --- */
+  #settings-modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85); z-index: 2000;
+    display: none; justify-content: center; align-items: center;
+    backdrop-filter: blur(8px);
+  }
+  .modal-content {
+    background: linear-gradient(160deg, #1A237E, #0D47A1);
+    padding: 30px; border-radius: 25px; width: 340px;
+    border: 4px solid #42A5F5;
+    box-shadow: 0 0 40px rgba(0, 150, 255, 0.6);
+    text-align: center; color: white;
+  }
+  .modal-title { font-size: 32px; font-weight: 800; margin-bottom: 25px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); font-family: 'Arial Black', sans-serif; letter-spacing: 1px; }
+  .modal-option {
+    display: flex; justify-content: space-between; align-items: center;
+    margin: 25px 0; font-size: 20px; font-weight: 600;
+  }
+  .toggle-switch {
+    width: 60px; height: 30px; background: #333; border-radius: 15px; position: relative; cursor: pointer; border: 2px solid #555;
+  }
+  .toggle-switch.on { background: #00C853; border-color: #00E676; }
+  .toggle-knob {
+    width: 24px; height: 24px; background: white; border-radius: 50%;
+    position: absolute; top: 1px; left: 2px; transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  }
+  .toggle-switch.on .toggle-knob { left: 30px; }
+  .close-modal {
+    margin-top: 30px; padding: 10px 40px;
+    background: linear-gradient(180deg, #FF5252, #D32F2F); color: white; border: none; border-radius: 25px;
+    font-weight: bold; cursor: pointer; font-size: 18px; box-shadow: 0 5px 15px rgba(211, 47, 47, 0.4);
+  }
+
+  /* --- GAME SCREEN --- */
+  .header { width: 100%; padding: 15px; display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 5px; height: 60px; flex-shrink: 0; }
+  .home-btn {
+    position: absolute; left: 20px; width: 45px; height: 45px;
+    background: rgba(255, 255, 255, 0.15); border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.3);
+    display: flex; justify-content: center; align-items: center; cursor: pointer; backdrop-filter: blur(5px);
+    z-index: 50;
+  }
+  .home-icon { width: 24px; height: 24px; fill: white; }
+  .level-text { color: white; font-size: 32px; font-weight: 800; text-shadow: 0 0 20px rgba(0, 150, 255, 0.4); letter-spacing: 2px; font-family: 'Arial Black', sans-serif; }
+
+  /* GAME AREA: Centered */
+  .game-area { 
+    flex: 1; 
+    width: 100%; 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: center; 
+    align-items: center; 
+    padding: 60px 10px 120px 10px; 
+    overflow-y: auto; 
+    position: relative; 
+  }
+  
+  /* GRID LOGIC */
+  .tubes-grid { 
+    width: 100%; 
+    max-width: 450px; 
+    transition: all 0.3s ease; 
+    gap: 12px;
+    row-gap: 35px;
+  }
+
+  .tubes-flex-center { display: flex; flex-wrap: wrap; justify-content: center; }
+  .tubes-grid-layout { display: grid; grid-template-columns: repeat(5, auto); justify-content: center; }
+
+  .tube { width: 42px; height: 150px; position: relative; cursor: pointer; transition: all 0.15s ease; -webkit-user-select: none; user-select: none; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5)); flex-shrink: 0; }
+  .tube.selected { transform: translateY(-15px); filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.7)); }
+  .tube-svg { width: 100%; height: 100%; display: block; }
+  .tube-liquids { position: absolute; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; }
+  .layer { position: absolute; width: 100%; transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); z-index: 5; shape-rendering: geometricPrecision; }
+
+  /* Bottom Controls Area */
+  .bottom-area { 
+    width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    gap: 10px; padding: 15px; z-index: 20; position: fixed; bottom: 60px; left: 0; pointer-events: none; 
+  }
+  
+  .message-container { width: 100%; text-align: center; margin-bottom: 10px; pointer-events: none; }
+  .message { color: #00E676; font-size: 28px; font-weight: 900; text-shadow: 0 0 15px rgba(0, 230, 118, 0.6), 2px 2px 0px #000; text-align: center; height: 35px; letter-spacing: 1px; }
+
+  .control-btn {
+    width: 65px; height: 65px;
+    background: radial-gradient(circle at 30% 30%, #4FC3F7 0%, #0288D1 60%, #01579B 100%);
+    border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5), inset 0 2px 5px rgba(255,255,255,0.4);
+    display: flex; justify-content: center; align-items: center; cursor: pointer;
+    position: relative; transition: transform 0.1s; pointer-events: auto;
+  }
+  .control-btn:active { transform: scale(0.92); }
+
+  .btn-icon-svg { width: 36px; height: 36px; fill: none; stroke: white; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3)); }
+  .plus-icon { stroke: #fff; stroke-width: 4; }
+
+  .ad-banner {
+    width: 100%; height: 60px; background-color: #111;
+    display: flex; justify-content: center; align-items: center;
+    position: fixed; bottom: 0; left: 0; z-index: 10;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    display: none; 
+  }
+</style>
+</head>
+<body>
+
+<!-- THIS IS THE NEW DIRECT AUDIO TAG -->
+<audio id="bgAudio" loop preload="auto">
+  <source src="https://files.catbox.moe/rcave7.mp3" type="audio/mpeg">
+  Your browser does not support audio.
+</audio>
+
+<svg style="width:0;height:0;position:absolute;" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- Logo Gradients -->
+    <linearGradient id="gradTextWater" x1="0%" y1="0%" x2="0%" y2="100%"> <stop offset="0%" style="stop-color:#FFF59D" /> <stop offset="40%" style="stop-color:#FFD54F" /> <stop offset="100%" style="stop-color:#FF6F00" /> </linearGradient>
+    <linearGradient id="gradTextSort" x1="0%" y1="0%" x2="0%" y2="100%"> <stop offset="0%" style="stop-color:#E0F7FA" /> <stop offset="50%" style="stop-color:#4DD0E1" /> <stop offset="100%" style="stop-color:#0097A7" /> </linearGradient>
+    <linearGradient id="gradTextPuz" x1="0%" y1="0%" x2="0%" y2="100%"> <stop offset="0%" style="stop-color:#F8BBD0" /> <stop offset="50%" style="stop-color:#F06292" /> <stop offset="100%" style="stop-color:#C2185B" /> </linearGradient>
+
+    <!-- Liquid Gradients -->
+    <linearGradient id="grad-blue" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#0040C0" /> <stop offset="50%" style="stop-color:#2962FF" /> <stop offset="100%" style="stop-color:#0039A6" /> </linearGradient>
+    <linearGradient id="grad-red" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#D50000" /> <stop offset="50%" style="stop-color:#FF1744" /> <stop offset="100%" style="stop-color:#B71C1C" /> </linearGradient>
+    <linearGradient id="grad-yellow" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#FFAB00" /> <stop offset="50%" style="stop-color:#FFC400" /> <stop offset="100%" style="stop-color:#FF8F00" /> </linearGradient>
+    <linearGradient id="grad-green" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#00C853" /> <stop offset="50%" style="stop-color:#00E676" /> <stop offset="100%" style="stop-color:#00600F" /> </linearGradient>
+    <linearGradient id="grad-purple" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#AA00FF" /> <stop offset="50%" style="stop-color:#D500F9" /> <stop offset="100%" style="stop-color:#7200CA" /> </linearGradient>
+    <linearGradient id="grad-pink" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#C51162" /> <stop offset="50%" style="stop-color:#F50057" /> <stop offset="100%" style="stop-color:#880E4F" /> </linearGradient>
+    <linearGradient id="grad-orange" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#FF6D00" /> <stop offset="50%" style="stop-color:#FF9100" /> <stop offset="100%" style="stop-color:#DD2C00" /> </linearGradient>
+    <linearGradient id="grad-cyan" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#00838F" /> <stop offset="50%" style="stop-color:#00BCD4" /> <stop offset="100%" style="stop-color:#006064" /> </linearGradient>
+    <linearGradient id="grad-brown" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#5D4037" /> <stop offset="50%" style="stop-color:#795548" /> <stop offset="100%" style="stop-color:#3E2723" /> </linearGradient>
+    <linearGradient id="grad-lime" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#AEEA00" /> <stop offset="50%" style="stop-color:#C6FF00" /> <stop offset="100%" style="stop-color:#64DD17" /> </linearGradient>
+    <linearGradient id="grad-teal" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#00695C" /> <stop offset="50%" style="stop-color:#00897B" /> <stop offset="100%" style="stop-color:#004D40" /> </linearGradient>
+    <linearGradient id="grad-magenta" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:#D500F9" /> <stop offset="50%" style="stop-color:#EA80FC" /> <stop offset="100%" style="stop-color:#AA00FF" /> </linearGradient>
+    <!-- TUBE Grads -->
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:rgba(255,255,255,0.15)" /> <stop offset="25%" style="stop-color:rgba(255,255,255,0.05)" /> <stop offset="75%" style="stop-color:rgba(255,255,255,0.05)" /> <stop offset="100%" style="stop-color:rgba(255,255,255,0.15)" /> </linearGradient>
+    <linearGradient id="highlightGrad" x1="0%" y1="0%" x2="100%" y2="0%"> <stop offset="0%" style="stop-color:rgba(255,255,255,0.5)" /> <stop offset="100%" style="stop-color:rgba(255,255,255,0)" /> </linearGradient>
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="0%" y2="100%"> <stop offset="0%" style="stop-color:rgba(220,220,220,0.9)" /> <stop offset="100%" style="stop-color:rgba(180,180,180,0.8)" /> </linearGradient>
+  </defs>
+</svg>
+
+<div class="stars" id="starfield"></div>
+
+<!-- SETTINGS MODAL -->
+<div id="settings-modal">
+  <div class="modal-content">
+    <div class="modal-title">SETTINGS</div>
+    <div class="modal-option">
+      <span>Sound</span>
+      <div class="toggle-switch on" id="sound-toggle" onclick="toggleSound(this)">
+        <div class="toggle-knob"></div>
+      </div>
+    </div>
+    <div class="modal-option">
+      <span>Vibration</span>
+      <div class="toggle-switch on" id="vib-toggle" onclick="toggleSwitch(this)">
+        <div class="toggle-knob"></div>
+      </div>
+    </div>
+    <button class="close-modal" onclick="closeSettings()">CLOSE</button>
+  </div>
+</div>
+
+<!-- HOME SCREEN -->
+<div id="home-screen">
+  <div class="settings-btn" onclick="openSettings()">
+    <svg class="settings-icon" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+  </div>
+  <div class="logo-container">
+    <svg class="game-logo-svg" viewBox="0 0 350 250">
+      <text x="175" y="100" text-anchor="middle" font-family="'Arial Black', sans-serif" font-weight="900" font-size="85" fill="url(#gradTextWater)" stroke="white" stroke-width="3" style="filter: drop-shadow(0px 6px 0px #F57F17);">WATER</text>
+      <text x="120" y="180" text-anchor="middle" font-family="'Arial Black', sans-serif" font-weight="900" font-size="60" fill="url(#gradTextSort)" stroke="white" stroke-width="2.5" style="filter: drop-shadow(0px 5px 0px #0097A7);">Sort</text>
+      <text x="250" y="180" text-anchor="middle" font-family="'Arial Black', sans-serif" font-weight="900" font-size="60" fill="url(#gradTextPuz)" stroke="white" stroke-width="2.5" style="filter: drop-shadow(0px 5px 0px #C2185B);">Puz</text>
+      <circle cx="20" cy="150" r="8" fill="#4FC3F7" opacity="0.6"><animate attributeName="cy" from="150" to="100" dur="3s" repeatCount="indefinite"/></circle>
+      <circle cx="330" cy="80" r="6" fill="#FFEB3B" opacity="0.5"><animate attributeName="cy" from="80" to="40" dur="4s" repeatCount="indefinite"/></circle>
+    </svg>
+  </div>
+  <div class="play-btn-long" onclick="startGame('normal')"><span class="play-text" id="homeLevelText">Level 1</span></div>
+  <div class="challenge-btn" onclick="startGame('challenge')">
+    <div class="challenge-content">
+      <svg class="fire-svg" viewBox="0 0 24 24"><path fill="url(#grad-red)" d="M12,22c4.97,0,9-4.03,9-9c0-4.97-9-13-9-13S3,8.03,3,13C3,17.97,7.03,22,12,22z M12,10.5c0,0,1.5,2.5,1.5,4 c0,0.83-0.67,1.5-1.5,1.5S10.5,15.33,10.5,14.5C10.5,13,12,10.5,12,10.5z" /><path fill="#FFC107" d="M12,19c-1.66,0-3-1.34-3-3c0-1.66,3-6,3-6s3,4.34,3,6C15,17.66,13.66,19,12,19z" /></svg>
+      <span class="challenge-text">Challenge</span>
+    </div>
+  </div>
+</div>
+
+<div id="game-screen" style="display: none;">
+  <div class="header">
+    <div class="home-btn" onclick="goHome()"><svg class="home-icon" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+    <div class="level-text" id="levelDisplay">Level 1</div>
+  </div>
+  <div class="game-area"><div class="tubes-grid" id="tubesGrid"></div></div>
+  <div class="bottom-area">
+    <div class="message-container"><div class="message" id="message"></div></div>
+    <div class="control-btn" id="addTubeBtn" onclick="triggerRewardedAd()">
+      <svg class="btn-icon-svg" viewBox="0 0 24 24">
+        <line class="plus-icon" x1="2" y1="12" x2="8" y2="12" />
+        <line class="plus-icon" x1="5" y1="9" x2="5" y2="15" />
+        <path d="M13 3 L13 19 C13 21.2 14.8 23 17 23 C19.2 23 21 21.2 21 19 L21 3" stroke-width="2"/>
+        <ellipse cx="17" cy="3" rx="4" ry="1.5" stroke-width="2" />
+      </svg>
+    </div>
+  </div>
+</div>
+
+<div class="ad-banner" id="adBanner"></div>
+
+<script>
+function generateStars() {
+  const starfield = document.getElementById('starfield');
+  for (let i = 0; i < 80; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.animationDelay = Math.random() * 3 + 's';
+    starfield.appendChild(star);
+  }
+}
+
+// --- MUSIC CONFIGURATION ---
+const bgMusic = document.getElementById('bgAudio');
+let musicEnabled = true;
+
+// Force unlock Audio on ANY first user click anywhere on screen
+document.body.addEventListener('click', function unlockAudio() {
+    if (musicEnabled && bgMusic.paused) {
+        bgMusic.play().then(() => {
+            console.log("Audio Unlocked Successfully");
+            // Remove listener once unlocked
+            document.body.removeEventListener('click', unlockAudio);
+        }).catch((e) => {
+            console.log("Audio failed to start: ", e);
+        });
+    }
+}, { once: false }); // keep trying until successful
+
+function toggleSound(el) {
+    el.classList.toggle('on');
+    musicEnabled = el.classList.contains('on');
+    if (musicEnabled) {
+        bgMusic.play().catch(e=>console.log(e));
+    } else {
+        bgMusic.pause();
+    }
+}
+
+function toggleSwitch(el) { el.classList.toggle('on'); }
+
+// SVG GENERATION
+function createGlassTubeSVG() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 100 320'); svg.setAttribute('preserveAspectRatio', 'none'); svg.classList.add('tube-svg');
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  const glassGradient = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+  glassGradient.setAttribute('id', 'glassGrad'); glassGradient.setAttribute('x1', '0%'); glassGradient.setAttribute('y1', '0%'); glassGradient.setAttribute('x2', '100%'); glassGradient.setAttribute('y2', '0%');
+  glassGradient.innerHTML = `<stop offset="0%" style="stop-color:rgba(255,255,255,0.15)" /><stop offset="25%" style="stop-color:rgba(255,255,255,0.05)" /><stop offset="75%" style="stop-color:rgba(255,255,255,0.05)" /><stop offset="100%" style="stop-color:rgba(255,255,255,0.15)" />`;
+  defs.appendChild(glassGradient);
+  const highlightGradient = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+  highlightGradient.setAttribute('id', 'highlightGrad'); highlightGradient.setAttribute('x1', '0%'); highlightGradient.setAttribute('y1', '0%'); highlightGradient.setAttribute('x2', '100%'); highlightGradient.setAttribute('y2', '0%');
+  highlightGradient.innerHTML = `<stop offset="0%" style="stop-color:rgba(255,255,255,0.5)" /><stop offset="100%" style="stop-color:rgba(255,255,255,0)" />`;
+  defs.appendChild(highlightGradient);
+  const rimGradient = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+  rimGradient.setAttribute('id', 'rimGrad'); rimGradient.setAttribute('x1', '0%'); rimGradient.setAttribute('y1', '0%'); rimGradient.setAttribute('x2', '0%'); rimGradient.setAttribute('y2', '100%');
+  rimGradient.innerHTML = `<stop offset="0%" style="stop-color:rgba(220,220,220,0.9)" /><stop offset="100%" style="stop-color:rgba(180,180,180,0.8)" />`;
+  defs.appendChild(rimGradient);
+  const clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath'); clipPath.setAttribute('id', 'tubeClip');
+  const clipRect = document.createElementNS('http://www.w3.org/2000/svg', 'path'); clipRect.setAttribute('d', 'M 10 20 L 10 280 Q 10 310 50 310 Q 90 310 90 280 L 90 20 Z');
+  clipPath.appendChild(clipRect); defs.appendChild(clipPath); svg.appendChild(defs);
+  const liquidsGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g'); liquidsGroup.setAttribute('clip-path', 'url(#tubeClip)'); liquidsGroup.setAttribute('id', 'liquidsGroup'); svg.appendChild(liquidsGroup);
+  const tubeBody = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  const outerPath = document.createElementNS('http://www.w3.org/2000/svg', 'path'); outerPath.setAttribute('d', 'M 10 20 L 10 280 Q 10 310 50 310 Q 90 310 90 280 L 90 20 Z'); outerPath.setAttribute('fill', 'url(#glassGrad)'); outerPath.setAttribute('stroke', 'rgba(255, 255, 255, 0.4)'); outerPath.setAttribute('stroke-width', '1.5'); tubeBody.appendChild(outerPath);
+  const innerPath = document.createElementNS('http://www.w3.org/2000/svg', 'path'); innerPath.setAttribute('d', 'M 13 22 L 13 280 Q 13 307 50 307 Q 87 307 87 280 L 87 22'); innerPath.setAttribute('fill', 'none'); innerPath.setAttribute('stroke', 'rgba(255, 255, 255, 0.15)'); innerPath.setAttribute('stroke-width', '1'); tubeBody.appendChild(innerPath);
+  const highlight = document.createElementNS('http://www.w3.org/2000/svg', 'path'); highlight.setAttribute('d', 'M 18 40 L 18 260'); highlight.setAttribute('stroke', 'url(#highlightGrad)'); highlight.setAttribute('stroke-width', '3'); highlight.setAttribute('stroke-linecap', 'round'); highlight.setAttribute('opacity', '0.6'); tubeBody.appendChild(highlight);
+  const rimOuter = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse'); rimOuter.setAttribute('cx', '50'); rimOuter.setAttribute('cy', '20'); rimOuter.setAttribute('rx', '42'); rimOuter.setAttribute('ry', '6'); rimOuter.setAttribute('fill', 'url(#rimGrad)'); rimOuter.setAttribute('stroke', 'rgba(200, 200, 200, 0.9)'); rimOuter.setAttribute('stroke-width', '1'); tubeBody.appendChild(rimOuter);
+  const topOpening = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse'); topOpening.setAttribute('cx', '50'); topOpening.setAttribute('cy', '20'); topOpening.setAttribute('rx', '36'); topOpening.setAttribute('ry', '4'); topOpening.setAttribute('fill', 'rgba(10, 25, 45, 0.6)'); tubeBody.appendChild(topOpening);
+  svg.appendChild(tubeBody);
+  return svg;
+}
+
+let currentLevel = 1; let currentChallengeLevel = 1; let currentMode = 'normal';
+let selected = null; let isLevelComplete = false; let extraTubeUsed = false;
+const allColors = ['blue', 'red', 'yellow', 'green', 'purple', 'pink', 'orange', 'cyan', 'brown', 'lime', 'teal', 'magenta'];
+
+function initGameData() {
+    const savedLevel = localStorage.getItem('waterSort_level');
+    const savedChallenge = localStorage.getItem('waterSort_challengeLevel');
+    if (savedLevel) currentLevel = parseInt(savedLevel);
+    if (savedChallenge) currentChallengeLevel = parseInt(savedChallenge);
+    document.getElementById('homeLevelText').textContent = `Level ${currentLevel}`;
+}
+
+function openSettings() { document.getElementById('settings-modal').style.display = 'flex'; }
+function closeSettings() { document.getElementById('settings-modal').style.display = 'none'; }
+
+function startGame(mode) {
+    if(musicEnabled && bgMusic.paused) bgMusic.play().catch(e => console.log(e)); // Force try on start button
+
+    currentMode = mode;
+    document.getElementById('home-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'flex';
+    document.getElementById('adBanner').style.display = 'flex';
+    if (mode === 'challenge') initLevel(currentChallengeLevel); 
+    else initLevel(currentLevel);
+}
+
+function goHome() {
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('home-screen').style.display = 'flex';
+  document.getElementById('adBanner').style.display = 'none';
+  if(currentMode === 'normal') document.getElementById('homeLevelText').textContent = `Level ${currentLevel}`;
+}
+
+function createTube(idx) {
+  const tube = document.createElement('div');
+  tube.className = 'tube'; tube.setAttribute('data-index', idx);
+  tube.onclick = (e) => { e.stopPropagation(); selectTube(tube); };
+  tube.appendChild(createGlassTubeSVG());
+  return tube;
+}
+
+function generateLevelData(level) {
+  let numColors = 3; let numEmptyTubes = 2;
+  if (currentMode === 'challenge') {
+    if (level <= 20) { numColors = 6; numEmptyTubes = 2; }
+    else if (level <= 50) { numColors = 9; numEmptyTubes = 2; }
+    else { numColors = 12; numEmptyTubes = 1; }
+  } else {
+    if (level > 2) numColors = 4;
+    if (level > 5) numColors = 5;
+    if (level > 10) numColors = 6;
+    if (level > 20) numColors = 7;
+    if (level > 50) numColors = 8;
+  }
+  numColors = Math.min(numColors, allColors.length);
+  let tubeContent = []; const levelColors = allColors.slice(0, numColors);
+  let segmentPool = [];
+  levelColors.forEach(color => { for(let i=0; i<4; i++) segmentPool.push(color); });
+  let shuffleCount = currentMode === 'challenge' ? 5 + Math.floor(level/20) : 2;
+  for(let k=0; k<shuffleCount; k++) {
+    for (let i = segmentPool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [segmentPool[i], segmentPool[j]] = [segmentPool[j], segmentPool[i]];
+    }
+  }
+  for (let i = 0; i < numColors; i++) {
+    const tube = [];
+    for(let j=0; j<4; j++) { tube.push(segmentPool.pop()); }
+    tubeContent.push(tube);
+  }
+  for (let i = 0; i < numEmptyTubes; i++) tubeContent.push([]);
+  return tubeContent;
+}
+
+function initLevel(level) {
+  document.getElementById('message').textContent = '';
+  document.getElementById('addTubeBtn').style.display = 'flex'; 
+  isLevelComplete = false; extraTubeUsed = false; selected = null;
+  document.getElementById('levelDisplay').textContent = currentMode === 'challenge' ? `CHALLENGE ${level}` : `Level ${level}`;
+  const grid = document.getElementById('tubesGrid');
+  grid.innerHTML = '';
+  const levelData = generateLevelData(level);
+  if (levelData.length <= 5) {
+    grid.classList.add('tubes-flex-center'); grid.classList.remove('tubes-grid-layout');
+  } else {
+    grid.classList.add('tubes-grid-layout'); grid.classList.remove('tubes-flex-center');
+  }
+  levelData.forEach((data, idx) => {
+    const tube = createTube(idx);
+    grid.appendChild(tube);
+    const liquidsGroup = tube.querySelector('#liquidsGroup');
+    data.forEach((color, i) => {
+      const layer = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      layer.setAttribute('x', '10'); layer.setAttribute('y', 310 - (i + 1) * 55);
+      layer.setAttribute('width', '80'); layer.setAttribute('height', 56);
+      layer.setAttribute('fill', `url(#grad-${color})`);
+      layer.setAttribute('class', `layer ${color}`);
+      liquidsGroup.appendChild(layer);
+    });
+  });
+}
+
+function triggerRewardedAd() {
+  if (extraTubeUsed) { alert("One extra tube only!"); return; }
+  if(confirm("Watch Ad for Extra Tube?")) setTimeout(() => addExtraTube(), 300);
+}
+
+function addExtraTube() {
+    const grid = document.getElementById('tubesGrid');
+    const tube = createTube(grid.children.length);
+    grid.appendChild(tube);
+    extraTubeUsed = true;
+    document.getElementById('addTubeBtn').style.display = 'none'; 
+    document.getElementById('message').textContent = "TUBE ADDED!";
+    if(grid.children.length > 5) {
+        grid.classList.add('tubes-grid-layout'); grid.classList.remove('tubes-flex-center');
+    }
+    setTimeout(() => { if(!isLevelComplete) document.getElementById('message').textContent = ""; }, 2000);
+}
+
+function selectTube(tube) {
+  if (isLevelComplete) return;
+  if (selected === tube) { tube.classList.remove('selected'); selected = null; return; }
+  if (!selected) {
+    if (tube.querySelector('#liquidsGroup').children.length === 0) return;
+    tube.classList.add('selected'); selected = tube;
+  } else {
+    if (tube !== selected && canPour(selected, tube)) {
+      pour(selected, tube);
+      selected.classList.remove('selected'); selected = null;
+      setTimeout(checkWin, 450);
+    } else {
+      selected.classList.remove('selected'); tube.classList.add('selected'); selected = tube;
+    }
+  }
+}
+
+function canPour(from, to) {
+  const fL = from.querySelector('#liquidsGroup').querySelectorAll('.layer');
+  const tL = to.querySelector('#liquidsGroup').querySelectorAll('.layer');
+  if (tL.length >= 4 || fL.length === 0) return false;
+  if (tL.length === 0) return true;
+  return fL[fL.length - 1].classList[1] === tL[tL.length - 1].classList[1];
+}
+
+function pour(from, to) {
+  const fL = from.querySelector('#liquidsGroup').querySelectorAll('.layer');
+  const tL = to.querySelector('#liquidsGroup').querySelectorAll('.layer');
+  const color = fL[fL.length - 1].classList[1];
+  let layersToMove = 1;
+  for(let i = fL.length - 2; i >= 0; i--) {
+      if(fL[i].classList.contains(color) && tL.length + layersToMove < 4) layersToMove++; else break;
+  }
+  for(let i=0; i<layersToMove; i++) {
+     const newLayer = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+     newLayer.setAttribute('x', '10');
+     newLayer.setAttribute('y', 310 - (tL.length + 1 + i) * 55);
+     newLayer.setAttribute('width', '80'); newLayer.setAttribute('height', 56);
+     newLayer.setAttribute('fill', `url(#grad-${color})`); newLayer.setAttribute('class', `layer ${color}`);
+     to.querySelector('#liquidsGroup').appendChild(newLayer);
+     from.querySelector('#liquidsGroup').removeChild(fL[fL.length - 1 - i]);
+  }
+}
+
+function checkWin() {
+  const tubes = document.querySelectorAll('.tube');
+  let completeCount = 0; let emptyCount = 0; let totalTubes = tubes.length;
+  tubes.forEach(tube => {
+    const layers = tube.querySelector('#liquidsGroup').querySelectorAll('.layer');
+    if (layers.length === 0) emptyCount++;
+    else if (layers.length === 4) {
+      const color = layers[0].classList[1];
+      let allMatch = true;
+      layers.forEach(l => { if (!l.classList.contains(color)) allMatch = false; });
+      if (allMatch) completeCount++;
+    }
+  });
+  if (completeCount + emptyCount === totalTubes && emptyCount > 0) {
+    isLevelComplete = true;
+    document.getElementById('message').textContent = '🎉 COMPLETED! 🎉';
+    document.getElementById('addTubeBtn').style.display = 'none'; 
+    if(currentMode === 'normal' && currentLevel < 500) localStorage.setItem('waterSort_level', currentLevel + 1);
+    else if (currentMode === 'challenge' && currentChallengeLevel < 100) localStorage.setItem('waterSort_challengeLevel', currentChallengeLevel + 1);
+    setTimeout(() => { nextLevel(); }, 1500);
+  }
+}
+
+function nextLevel() {
+  if (currentMode === 'challenge') {
+    if (currentChallengeLevel < 100) { currentChallengeLevel++; initLevel(currentChallengeLevel); }
+    else { alert("LEGEND! 100 Challenges Beat!"); currentChallengeLevel = 1; localStorage.setItem('waterSort_challengeLevel', 1); goHome(); }
+  } else {
+    if (currentLevel < 500) { currentLevel++; initLevel(currentLevel); }
+    else { alert("Game Over! You won!"); currentLevel = 1; localStorage.setItem('waterSort_level', 1); initLevel(1); }
+  }
+}
+
+generateStars();
+initGameData();
+window.onclick = function(event) { if (event.target == document.getElementById('settings-modal')) closeSettings(); }
+</script>
+</body>
+</html>
